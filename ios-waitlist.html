@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curatio for iPhone — waitlist</title>
+<meta name="description" content="Curatio is on Android today. Leave your email and you'll hear when iPhone is ready.">
+<style>
+  :root { color-scheme: dark; --teal:#1D9E75; --bg:#0E1512; --card:#15201C; --line:#24332D; --ink:#F2F6F4; --muted:#9FB3AA; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); color:var(--ink); padding:24px;
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+  .card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--line);
+          border-radius:16px; padding:32px 28px; }
+  .mark { width:44px; height:44px; border-radius:12px; background:var(--teal);
+          display:flex; align-items:center; justify-content:center; font-weight:600; font-size:22px; color:#06110C; }
+  h1 { font-size:22px; margin:20px 0 8px; font-weight:600; letter-spacing:-0.01em; }
+  p  { margin:0 0 20px; color:var(--muted); font-size:15px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:7px; }
+  input { width:100%; padding:13px 14px; font-size:16px; border-radius:10px;
+          border:1px solid var(--line); background:#0B1210; color:var(--ink); }
+  input:focus { outline:none; border-color:var(--teal); }
+  button { width:100%; margin-top:14px; padding:14px; font-size:16px; font-weight:600;
+           border:0; border-radius:10px; background:var(--teal); color:#06110C; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  .msg { margin-top:14px; font-size:14px; min-height:20px; }
+  .ok  { color:var(--teal); }
+  .err { color:#F0997B; }
+  .foot { margin-top:26px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .foot a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="mark">C</div>
+  <h1>Curatio for iPhone</h1>
+  <p>Curatio is on Android today. iPhone isn't ready yet — leave your email and you'll hear the moment it is.</p>
+
+  <form id="f" novalidate>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" inputmode="email" autocomplete="email"
+           placeholder="you@example.com" required>
+    <button id="go" type="submit">Join the waitlist</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+
+  <div class="foot">
+    Your email is used for one thing: telling you when the iPhone version is out.
+    Nothing else, no list, no sharing.
+    <br><br>
+    On Android already?
+    <a href="https://play.google.com/store/apps/details?id=com.focusfilter">Get Curatio on Google Play</a>
+  </div>
+</main>
+
+<script>
+  var URL_  = "https://xvfxtmmbzzdyvjbiwimr.supabase.co/rest/v1/ios_waitlist";
+  var KEY   = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2Znh0bW1ienpkeXZqYml3aW1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxOTgxNjMsImV4cCI6MjEwMjc3NDE2M30.SqZ-bPG7TIFJVTxOtlRNglZayhzcTVeOvpX8QnwJh-4";
+
+  var form = document.getElementById("f"),
+      input = document.getElementById("email"),
+      btn = document.getElementById("go"),
+      msg = document.getElementById("msg");
+
+  var src = new URLSearchParams(location.search).get("src") || "direct";
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = input.value.trim();
+    msg.className = "msg";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      msg.className = "msg err";
+      msg.textContent = "That doesn't look like an email address.";
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = "";
+
+    fetch(URL_, {
+      method: "POST",
+      headers: {
+        "apikey": KEY,
+        "Authorization": "Bearer " + KEY,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=ignore-duplicates,return=minimal"
+      },
+      body: JSON.stringify({ email: email, source: src })
+    }).then(function (r) {
+      if (r.ok) {
+        form.innerHTML = '<div class="msg ok">You\'re on the list. We\'ll email you when iPhone is ready.</div>';
+      } else {
+        btn.disabled = false;
+        msg.className = "msg err";
+        msg.textContent = "Something went wrong. Try again in a moment.";
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      msg.className = "msg err";
+      msg.textContent = "No connection. Try again in a moment.";
+    });
+  });
+</script>
+</body>
+</html>
